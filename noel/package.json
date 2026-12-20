@@ -1,0 +1,15 @@
+{
+  "name": "qua-giang-sinh-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Web Quà Giáng Sinh Bí Mật 3D (Three.js + GSAP) kèm quy trình build & bảo vệ mã nguồn",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "html-minifier-terser": "^7.2.0",
+    "javascript-obfuscator": "^4.1.1"
+  }
+}

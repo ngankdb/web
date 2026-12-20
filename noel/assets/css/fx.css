@@ -1,0 +1,176 @@
+#blackout-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #000;
+  display: none;
+  pointer-events: none;
+}
+
+#blackout-curtain.active {
+  display: block;
+}
+
+#scare-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: #000;
+  overflow: hidden;
+  cursor: none;
+}
+
+#scare-overlay.active {
+  display: flex;
+  animation: strobeBg 0.055s steps(1, end) infinite;
+}
+
+@keyframes strobeBg {
+  0%   { background: #000000; }
+  20%  { background: #ffffff; }
+  40%  { background: #850000; }
+  60%  { background: #000000; }
+  80%  { background: #ff0000; }
+  100% { background: #140000; }
+}
+
+#scare-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.scare-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 22%, rgba(135, 0, 0, 0.72) 68%, rgba(0, 0, 0, 0.98) 100%);
+  z-index: 1002;
+}
+
+.scare-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.45) 0px,
+    rgba(0, 0, 0, 0.45) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  z-index: 1003;
+  animation: scanFlicker 0.08s steps(2) infinite;
+}
+
+@keyframes scanFlicker {
+  0% { opacity: 0.45; transform: translateY(0); }
+  100% { opacity: 0.9; transform: translateY(2px); }
+}
+
+.scare-lunge {
+  position: relative;
+  z-index: 1001;
+  width: min(104vw, 660px);
+  height: min(90vh, 660px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: initialLunge 0.065s cubic-bezier(0.05, 0.98, 0.15, 1) forwards;
+}
+
+@keyframes initialLunge {
+  from { transform: scale(0.28); opacity: 0.5; }
+  to   { transform: scale(1.48); opacity: 1; }
+}
+
+.scare-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scareViolentShake 0.085s linear infinite;
+  will-change: transform, filter;
+}
+
+@keyframes scareViolentShake {
+  0%   {
+    transform: scale(1.06) translate(0, 0) rotate(0deg);
+    filter: contrast(1.8) drop-shadow(-10px 0 0 rgba(255, 0, 40, 0.85)) drop-shadow(10px 0 0 rgba(0, 255, 240, 0.7));
+  }
+  20%  {
+    transform: scale(1.22) translate(-22px, 15px) rotate(-5deg);
+    filter: contrast(2.4) invert(0.16) drop-shadow(-16px 6px 0 rgba(255, 0, 0, 0.95)) drop-shadow(14px -6px 0 rgba(0, 255, 255, 0.8));
+  }
+  40%  {
+    transform: scale(1.12) translate(24px, -18px) rotate(5deg);
+    filter: contrast(2.0) saturate(1.9) drop-shadow(12px 0 0 rgba(255, 0, 40, 0.9));
+  }
+  60%  {
+    transform: scale(1.28) translate(-18px, -16px) rotate(-4deg);
+    filter: contrast(2.6) brightness(1.15) invert(0.92);
+  }
+  80%  {
+    transform: scale(1.18) translate(18px, 18px) rotate(4deg);
+    filter: contrast(2.1) drop-shadow(-14px -6px 0 rgba(255, 0, 0, 0.95)) drop-shadow(14px 6px 0 rgba(0, 230, 255, 0.8));
+  }
+  100% {
+    transform: scale(1.1) translate(-8px, 6px) rotate(-2deg);
+    filter: contrast(1.8) drop-shadow(-10px 0 0 rgba(255, 0, 40, 0.85)) drop-shadow(10px 0 0 rgba(0, 255, 240, 0.7));
+  }
+}
+
+.scare-face-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 46px rgba(255, 0, 0, 0.98));
+}
+
+.scare-eye-pupil {
+  transform-origin: center;
+  animation: eyeTwitch 0.06s steps(2) infinite;
+}
+
+@keyframes eyeTwitch {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3px, -2.5px) scale(1.35); }
+  100% { transform: translate(-2.5px, 2.5px) scale(0.88); }
+}
+
+.scare-custom-img {
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: contrast(1.5) drop-shadow(0 0 42px rgba(255, 0, 0, 0.98));
+}
+
+.scare-caption {
+  position: fixed;
+  bottom: 4.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  font-size: clamp(1.95rem, 8.8vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #ff1212;
+  text-shadow: 0 0 18px #000, 0 0 36px #ff0000, -5px 0 #00fff0;
+  white-space: nowrap;
+  animation: captionJitter 0.05s infinite;
+  z-index: 1005;
+}
+
+@keyframes captionJitter {
+  0%, 100% { transform: translateX(-50%) scale(1); color: #ff1212; }
+  50% { transform: translateX(-46%) scale(1.12); color: #ffffff; }
+}

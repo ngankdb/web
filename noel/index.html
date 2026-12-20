@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quà Giáng Sinh Bí Mật</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
+  <link rel="stylesheet" href="assets/css/fx.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="assets/js/guard.js" defer></script>
+  <script src="assets/js/audio.js" defer></script>
+  <script src="assets/js/scare.js" defer></script>
+  <script src="assets/js/scene3d.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <canvas id="scene-canvas" aria-hidden="true"></canvas>
+  <div class="atmosphere-scrim" aria-hidden="true"></div>
+  <div class="atmosphere-grain" aria-hidden="true"></div>
+
+  <audio id="bgm-audio" src="assets/audio/noel-bgm.wav" loop preload="auto"></audio>
+  <audio id="scare-audio" src="assets/audio/scare-sfx.wav" preload="auto"></audio>
+
+  <button id="bgm-btn" class="bgm-btn" type="button" aria-label="Bật hoặc tắt nhạc Giáng Sinh" aria-pressed="false">
+    <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+  </button>
+
+  <main class="stage-overlay" id="main-stage">
+    <header class="editorial-header">
+      <div class="eyebrow" id="badge-text">
+        <span class="eyebrow-line" aria-hidden="true"></span>
+        <span>ĐÊM GIÁNG SINH &middot; GỬI RIÊNG CHO BẠN</span>
+        <span class="eyebrow-line" aria-hidden="true"></span>
+      </div>
+      <h1 class="title" id="intro-title">Có một món quà Giáng Sinh đặc biệt dành cho bạn</h1>
+      <p class="subtitle" id="status-text">Chạm nhẹ vào hộp quà để nhận điều ước đêm Noel</p>
+    </header>
+
+    <div class="gift-hit-zone" id="gift-stage" role="button" tabindex="0" aria-label="Mở hộp quà Giáng Sinh"></div>
+
+    <footer class="editorial-footer">
+      <div class="tap-dots" id="tap-dots" aria-hidden="true">
+        <span class="tap-dot"></span>
+        <span class="tap-dot"></span>
+        <span class="tap-dot"></span>
+      </div>
+      <div class="tap-hint" id="tap-hint">Chạm vào hộp quà để mở</div>
+    </footer>
+  </main>
+
+  <div id="blackout-curtain" aria-hidden="true"></div>
+
+  <section id="scare-overlay" aria-hidden="true">
+    <canvas id="scare-canvas"></canvas>
+    <div class="scare-lunge">
+      <div class="scare-wrap" id="scare-wrap">
+        <img id="scare-custom-img" class="scare-custom-img" alt="" />
+        <svg id="scare-face-svg" class="scare-face-svg" viewBox="0 0 400 480" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="corpsePale" cx="50%" cy="36%" r="58%">
+              <stop offset="0%" stop-color="#f3f1ee" />
+              <stop offset="46%" stop-color="#b9b5b2" />
+              <stop offset="78%" stop-color="#3c3438" />
+              <stop offset="100%" stop-color="#050406" />
+            </radialGradient>
+            <radialGradient id="bruiseHollow" cx="50%" cy="50%" r="54%">
+              <stop offset="0%" stop-color="#010002" />
+              <stop offset="62%" stop-color="#140c12" />
+              <stop offset="100%" stop-color="#38252d" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="uncannyPupil" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000000" />
+              <stop offset="52%" stop-color="#160004" />
+              <stop offset="78%" stop-color="#c40014" />
+              <stop offset="100%" stop-color="#400005" stop-opacity="0" />
+            </radialGradient>
+            <filter id="analogGrain">
+              <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="4.5" />
+            </filter>
+          </defs>
+          <path d="M22,290 C8,125 68,8 200,8 C332,8 392,125 378,290 C386,382 356,458 318,478 L82,478 C44,458 14,382 22,290 Z" fill="#030204" />
+          <path d="M98,162 C96,68 140,34 200,34 C260,34 304,68 302,162 C301,232 288,274 282,340 C276,408 248,452 200,456 C152,452 124,408 118,340 C112,274 99,232 98,162 Z" fill="url(#corpsePale)" stroke="#070508" stroke-width="5" filter="url(#analogGrain)" />
+          <path d="M98,120 C124,60 162,48 182,110 C170,68 142,74 128,138 C118,178 114,228 104,274 C92,226 88,168 98,120 Z" fill="#040305" />
+          <path d="M302,120 C276,60 238,48 218,110 C230,68 258,74 272,138 C282,178 286,228 296,274 C308,226 312,168 302,120 Z" fill="#040305" />
+          <path d="M186,38 L194,104 L204,44 L214,96 L220,38 Z" fill="#050406" />
+          <path d="M112,230 Q144,262 128,336 Q114,284 112,230 Z" fill="#1b151a" opacity="0.82" />
+          <path d="M288,230 Q256,262 272,336 Q286,284 288,230 Z" fill="#1b151a" opacity="0.82" />
+          <path d="M134,82 L152,114 L142,132 M266,86 L248,116 L258,134 M124,208 L142,238 M276,208 L258,238" stroke="#2d1720" stroke-width="2.4" fill="none" opacity="0.78" />
+          <ellipse cx="146" cy="170" rx="44" ry="46" transform="rotate(-6 146 170)" fill="url(#bruiseHollow)" />
+          <ellipse cx="254" cy="170" rx="44" ry="46" transform="rotate(6 254 170)" fill="url(#bruiseHollow)" />
+          <ellipse cx="146" cy="170" rx="34" ry="30" fill="#050205" />
+          <ellipse cx="254" cy="170" rx="34" ry="30" fill="#050205" />
+          <ellipse cx="147" cy="170" rx="28" ry="23" fill="#f7f5f2" />
+          <ellipse cx="253" cy="170" rx="28" ry="23" fill="#f7f5f2" />
+          <path d="M121,168 L136,166 M124,177 L135,174 M172,169 L159,171 M145,148 L146,158" stroke="#9e0010" stroke-width="1.5" />
+          <path d="M228,169 L241,171 M279,168 L264,166 M276,177 L265,174 M255,148 L254,158" stroke="#9e0010" stroke-width="1.5" />
+          <g class="scare-eye-pupil">
+            <circle cx="148" cy="170" r="8.5" fill="url(#uncannyPupil)" />
+            <circle cx="252" cy="170" r="8.5" fill="url(#uncannyPupil)" />
+            <circle cx="148" cy="170" r="3.4" fill="#000000" />
+            <circle cx="252" cy="170" r="3.4" fill="#000000" />
+            <circle cx="149.5" cy="168.5" r="1.2" fill="#ffffff" />
+            <circle cx="253.5" cy="168.5" r="1.2" fill="#ffffff" />
+          </g>
+          <path d="M196,174 L191,226 M204,174 L209,226" stroke="#6d6668" stroke-width="2" opacity="0.65" />
+          <ellipse cx="192" cy="232" rx="4.5" ry="7" transform="rotate(14 192 232)" fill="#090608" />
+          <ellipse cx="208" cy="232" rx="4.5" ry="7" transform="rotate(-14 208 232)" fill="#090608" />
+          <path d="M142,270 Q200,250 258,270 C274,328 268,424 200,436 C132,424 126,328 142,270 Z" fill="#020002" stroke="#180a0d" stroke-width="6" filter="url(#analogGrain)" />
+          <g opacity="0.72">
+            <polygon points="154,271 161,292 168,268" fill="#c8c2bd" />
+            <polygon points="170,267 177,294 184,265" fill="#d8d2cd" />
+            <polygon points="186,264 193,295 200,263" fill="#bdb7b2" />
+            <polygon points="200,263 207,295 214,264" fill="#d8d2cd" />
+            <polygon points="216,265 223,294 230,267" fill="#c8c2bd" />
+            <polygon points="232,268 239,292 246,271" fill="#d8d2cd" />
+            <polygon points="158,412 165,392 172,416" fill="#a8a29d" />
+            <polygon points="176,418 183,393 190,421" fill="#bfb9b4" />
+            <polygon points="193,422 200,393 207,422" fill="#a8a29d" />
+            <polygon points="210,421 217,393 224,418" fill="#bfb9b4" />
+            <polygon points="228,416 235,392 242,412" fill="#a8a29d" />
+          </g>
+          <path d="M168,286 C166,324 164,344 167,366 C171,342 173,318 173,286 Z" fill="#180004" opacity="0.9" />
+          <path d="M226,284 C224,314 225,334 228,352 C232,332 233,310 232,284 Z" fill="#180004" opacity="0.9" />
+        </svg>
+      </div>
+    </div>
+    <div class="scare-vignette" aria-hidden="true"></div>
+    <div class="scare-scanlines" aria-hidden="true"></div>
+    <div class="scare-caption" id="scare-caption">NHÌN TÔI NÀY!!</div>
+  </section>
+
+  <section id="reveal-overlay" aria-hidden="true">
+    <div class="reveal-card">
+      <div class="reveal-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 6 L27 17 L38 20 L27 23 L24 34 L21 23 L10 20 L21 17 Z"></path>
+          <circle cx="37" cy="11" r="1.5" fill="currentColor" stroke="none"></circle>
+          <circle cx="11" cy="34" r="1.2" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </div>
+      <div class="reveal-eyebrow">QUÀ GIÁNG SINH BÍ MẬT</div>
+      <h2 class="reveal-title" id="reveal-title">Bị troll đêm Giáng Sinh rồi nhé</h2>
+      <p class="reveal-desc" id="reveal-desc">
+        Tưởng được mở hộp quà Noel thật xịn à? Đùa chút cho ấm người giữa mùa đông thôi. Chúc bạn một Giáng Sinh an lành và nhớ kiểm tra lại nhịp tim nha.
+      </p>
+      <button class="replay-btn" id="replay-btn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span>Mở lại từ đầu</span>
+      </button>
+    </div>
+  </section>
+</body>
+</html>
